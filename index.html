@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPL 2027 Quick Quiz</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --bg:#faf7fb; --card:#ffffff; --ink:#1d1328; --muted:#6f6480; --line:#e8e0ee;
+  --brand:#7b2cbf; --brand-ink:#ffffff; --accent:#e0245e;
+  --ok:#14804a; --okbg:#e3f5ea; --bad:#b3261e; --badbg:#fbe7e5; --chip:#f1ebf6;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#150f1c;--card:#1f1729;--ink:#f3edf8;--muted:#a79bb8;--line:#33284400;--line:#342a45;
+  --brand:#b57bee;--brand-ink:#150f1c;--accent:#ff5c8a;--ok:#5fd394;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1815;--chip:#2a2037}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 8px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--accent)}
+.user{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.link{background:none;border:0;color:var(--brand);padding:4px;font-size:13px}
+nav{display:flex;gap:6px;margin:8px 0 16px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;padding:10px 14px;color:var(--muted);border-bottom:3px solid transparent;font-weight:600}
+nav button.on{color:var(--brand);border-bottom-color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.title{font-weight:700;font-size:17px}
+.sub{color:var(--muted);font-size:13px}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.pill.open{background:var(--okbg);color:var(--ok)}
+.pill.locked{background:var(--badbg);color:var(--bad)}
+.q{margin-top:16px}
+.q .qt{font-weight:600}
+.q .pts{color:var(--muted);font-weight:400;font-size:13px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:10px;font-size:14px}
+.opt.sel{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.opt.skip{border-style:dashed;color:var(--muted)}
+.opt.skip.sel{color:var(--brand-ink)}
+.primary{background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:12px 18px;font-weight:700;width:100%;margin-top:18px}
+.primary:disabled{opacity:.5}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.res{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;margin-top:8px;font-size:14px}
+.res.ok{background:var(--okbg)} .res.bad{background:var(--badbg)} .res.none{background:var(--chip)}
+.res b{white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:var(--chip);font-weight:700}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.center{text-align:center;padding:60px 10px}
+.center h2{margin:0 0 6px}
+.err{background:var(--badbg);color:var(--bad);padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:14px}
+.banner{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.demo{background:#fff3c4;color:#5c4a00;text-align:center;font-size:13px;padding:6px}
+.hidden{display:none}
+.vid{display:inline-block;margin:12px 0 4px;padding:10px 16px;border-radius:12px;background:#e62117;color:#fff;font-weight:700;text-decoration:none}
+.vid:active{opacity:.85}
+</style>
+</head>
+<body>
+<div id="demo" class="demo hidden">Demo mode — sample data, nothing is saved</div>
+<div class="wrap">
+  <header>
+    <h1>WPL 2027 <span>Quick Quiz</span></h1>
+    <div class="user" id="userbox"></div>
+  </header>
+  <div id="app"></div>
+</div>
+
+<script>
+// ====== SETTINGS (fill these two after setup) ======
+const API_URL = "https://script.google.com/macros/s/AKfycby5HxjmtN9POUHuugbaZrggyua-J-FSCGZKz7Up9r12gneqjP3Tm3A5Tg2GvMuQV0D4Fg/exec";          // paste the NEW Web app URL here (ends with /exec)
+const GOOGLE_CLIENT_ID = "14406166742-943cb065pualts5i2u85tssbjlqh1k0q.apps.googleusercontent.com"; // OAuth Client ID (ends with .apps.googleusercontent.com)
+// ===================================================
+
+const DEMO = !API_URL || /[?&]demo/.test(location.search);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = null, state = null, tab = 'matches', lb = null, lbSel = 'Overall', adminMatch = null, drafts = {}, clockOffset = 0;
+
+// ---------- demo backend ----------
+const demoNow = Date.now();
+const demoDB = { ok:true,
+  user:{email:'you@gmail.com',name:'Demo Player'}, admin:true, registered:true, maxPerMatch:100, serverNow:demoNow,
+  matches:[
+    {id:'M01',title:'RCB-W vs MI-W',start:demoNow-86400000*2,spotsLeft:60,mine:{1:'MI-W',2:'MI-W',3:'Smriti Mandhana',4:'skip',5:'Ellyse Perry'},
+     correct:{1:['MI-W'],2:['RCB-W'],3:['Smriti Mandhana','Richa Ghosh'],4:['Lauren Bell'],5:['Richa Ghosh']},questions:null},
+    {id:'M02',title:'GG-W vs UPW-W',video:'https://www.youtube.com/watch?v=demo',start:demoNow+86400000*1,spotsLeft:100,mine:null,correct:{},questions:null},
+    {id:'M03',title:'DC-W vs RCB-W',start:demoNow+86400000*3,spotsLeft:0,mine:null,correct:{},questions:null}
+  ]
+};
+const mkQ = (a,b,players)=>[
+  {qno:1,text:'Who will win the toss?',points:1,options:[a,b]},
+  {qno:2,text:'Who will win the match?',points:2,options:[a,b]},
+  {qno:3,text:'Who will score 50 runs?',points:3,options:players},
+  {qno:4,text:'Who will take 3 wickets?',points:3,options:players},
+  {qno:5,text:'Who will score 100 runs?',points:5,options:players}];
+const P1=['Smriti Mandhana','Richa Ghosh','Ellyse Perry','Lauren Bell','Pooja Vastrakar'];
+demoDB.matches[0].questions=mkQ('MI-W','RCB-W',P1);
+demoDB.matches[1].questions=mkQ('GG-W','UPW-W',['Beth Mooney','Ashleigh Gardner','Deepti Sharma']);
+demoDB.matches[2].questions=mkQ('DC-W','RCB-W',['Jemimah Rodrigues','Meg Lanning','Smriti Mandhana']);
+const demoLB={ok:true,matchCols:['M01','M02','M03'],players:[
+  {name:'Ajay Dafale',total:7,per:{M01:7,M02:0,M03:0}},
+  {name:'Demo Player',total:4,per:{M01:4,M02:0,M03:0},me:true},
+  {name:'Dinesh Ratne',total:-1,per:{M01:-1,M02:0,M03:0}}]};
+
+async function api(action, extra={}){
+  if (DEMO){
+    await new Promise(r=>setTimeout(r,150));
+    if (action==='init') return JSON.parse(JSON.stringify(demoDB));
+    if (action==='leaderboard') return demoLB;
+    if (action==='submit'){
+      const m=demoDB.matches.find(x=>x.id===extra.matchId); m.mine=extra.answers;
+      Object.keys(m.mine).forEach(k=>{ if(!m.mine[k]) m.mine[k]='skip'; });
+      return {ok:true};
+    }
+    if (action==='setAnswer'){
+      const m=demoDB.matches.find(x=>x.id===extra.matchId);
+      if(extra.answers.length) m.correct[extra.qno]=extra.answers; else delete m.correct[extra.qno];
+      return {ok:true};
+    }
+  }
+  // text/plain avoids a browser pre-flight request that Apps Script can't answer
+  const res = await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action,token,...extra})});
+  return res.json();
+}
+
+// ---------- auth ----------
+function boot(){
+  if (DEMO){ $('#demo').classList.remove('hidden'); token='demo'; return load(); }
+  try { token = sessionStorage.getItem('idt'); } catch(e){}
+  if (token) return load();
+  showSignIn();
+}
+function showSignIn(msg){
+  $('#userbox').innerHTML='';
+  $('#app').innerHTML = `<div class="center"><h2>Predict. Score. Win.</h2>
+    <p class="sub">Sign in with Google to play the WPL 2027 Quick Quiz (3 questions per match).</p>
+    ${msg?`<div class="err">${esc(msg)}</div>`:''}<div id="gbtn" style="display:inline-block"></div></div>`;
+  const init=()=>{
+    if(!window.google||!google.accounts){ return setTimeout(init,200); }
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>{
+      token=r.credential; try{sessionStorage.setItem('idt',token);}catch(e){} load();
+    }});
+    google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',shape:'pill'});
+  };
+  init();
+}
+function signOut(){
+  token=null; try{sessionStorage.removeItem('idt');}catch(e){}
+  if(!DEMO&&window.google&&google.accounts) google.accounts.id.disableAutoSelect();
+  state=null; showSignIn();
+}
+
+// ---------- data ----------
+async function load(){
+  $('#app').innerHTML='<div class="center sub">Loading…</div>';
+  try{
+    const r = await api('init');
+    if(!r.ok){ if(/sign/i.test(r.error)) return signOutWith(r.error); throw new Error(r.error); }
+    state=r; clockOffset=r.serverNow-Date.now();
+    render();
+  }catch(e){ $('#app').innerHTML=`<div class="center"><div class="err">${esc(e.message)}</div><button class="link" onclick="load()">Try again</button></div>`; }
+}
+function signOutWith(msg){ token=null; try{sessionStorage.removeItem('idt');}catch(e){} showSignIn(msg); }
+const now = ()=>Date.now()+clockOffset;
+
+// ---------- render ----------
+function fmt(ms){
+  return new Intl.DateTimeFormat('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}).format(new Date(ms))+' IST';
+}
+function render(){
+  $('#userbox').innerHTML=`<span>${esc(state.user.name)}</span><button class="link" onclick="signOut()">Sign out</button>`;
+  const tabs=[['matches','Matches'],['board','Leaderboard']].concat(state.admin?[['admin','Admin']]:[]);
+  let html=`<nav>${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</nav><div id="view"></div>`;
+  $('#app').innerHTML=html;
+  if(tab==='matches') viewMatches(); else if(tab==='board') viewBoard(); else viewAdmin();
+}
+function setTab(t){tab=t;render();}
+
+function score(q,pick,correct){
+  if(!pick||pick==='skip') return 0;
+  if(!correct||!correct.length) return null;
+  return correct.some(a=>a.toLowerCase()===pick.toLowerCase())?q.points:-q.points;
+}
+
+function viewMatches(){
+  let h='';
+  if(state.notRegistered){
+    $('#view').innerHTML=`<div class="card"><div class="title">Registration required</div><div class="note">Your Google account (${esc(state.user.email)}) is not registered for this quiz. Please complete your registration with the organiser and sign in again with the same Gmail.</div></div>`;
+    return;
+  }
+  h+=`<div class="banner">Correct answer = + points. Wrong answer = − points. Skip = 0. Only the first ${state.maxPerMatch} players to answer each match are counted. The questions are asked in the YouTube video posted at 7 AM on match day. Tap "Watch today's video" on the match. Answers close at the time shown on each match and can't be changed after you submit.</div>`;
+  const ms=[...state.matches].sort((a,b)=>a.start-b.start);
+  h+=ms.map(m=>matchCard(m)).join('');
+  $('#view').innerHTML=h;
+}
+function matchCard(m){
+  const locked=now()>=m.start, done=Object.keys(m.correct||{}).length>0;
+  const pill=m.mine?`<span class="pill ${locked?'':'open'}">Submitted</span>`: locked?'<span class="pill locked">Closed</span>':'<span class="pill open">Open</span>';
+  let body='';
+  const closedForNew=m.spotsLeft<=0;
+  if(m.mine){
+    let total=0, scored=false;
+    body=m.questions.map(q=>{
+      const pick=m.mine[q.qno]||'skip', c=m.correct[q.qno];
+      const s=score(q,pick,c);
+      if(s!=null){ total+=s; scored=true; }
+      const cls = pick==='skip'?'none': s==null?'none': s>0?'ok':'bad';
+      const tag = pick==='skip'?'Skipped': s==null?'Waiting for result': (s>0?'+':'')+s;
+      return `<div class="res ${cls}"><span>${esc(q.text)}<br><small>You: <b>${esc(pick==='skip'?'—':pick)}</b>${c&&c.length?` · Answer: <b>${esc(c.join(' / '))}</b>`:''}</small></span><b>${tag}</b></div>`;
+    }).join('');
+    if(scored) body+=`<div class="note">Match score so far: <b>${total>0?'+':''}${total}</b></div>`;
+  } else if(locked){
+    body=`<div class="note">You didn't submit answers for this match.</div>`;
+  } else if(closedForNew){
+    body=`<div class="note">The first ${state.maxPerMatch} players have already answered this match, so no more answers can be saved.</div>`;
+  } else {
+    const d=drafts[m.id]=drafts[m.id]||{};
+    body=m.questions.map(q=>`<div class="q"><div class="qt">${esc(q.text)} <span class="pts">· ${q.points} pt${q.points>1?'s':''}</span></div>
+      <div class="opts">${q.options.map(o=>`<button class="opt ${d[q.qno]===o?'sel':''}" onclick="pick('${m.id}',${q.qno},this.dataset.v)" data-v="${esc(o)}">${esc(o)}</button>`).join('')}
+      <button class="opt skip ${d[q.qno]==='skip'?'sel':''}" onclick="pick('${m.id}',${q.qno},'skip')">Skip</button></div></div>`).join('')
+      +`<div id="err-${m.id}"></div><button class="primary" id="sub-${m.id}" onclick="submit('${m.id}')">Submit answers</button>
+      <div class="note">Unanswered questions count as Skip (0 points). ${m.spotsLeft} of ${state.maxPerMatch} spots left for this match.</div>`;
+  }
+  const vid=m.video?`<a class="vid" href="${esc(m.video)}" target="_blank" rel="noopener">▶ Watch today's video</a>`:'';
+  return `<div class="card"><div class="row"><div><div class="title">${esc(m.id)} · ${esc(m.title)}</div><div class="sub">Closes ${fmt(m.start)}</div></div>${pill}</div>${vid}${body}</div>`;
+}
+function pick(mid,q,v){ (drafts[mid]=drafts[mid]||{})[q]=v; viewMatches(); }
+async function submit(mid){
+  const m=state.matches.find(x=>x.id===mid), d=drafts[mid]||{};
+  const answers={}; m.questions.forEach(q=>answers[q.qno]=d[q.qno]||'skip');
+  const btn=$('#sub-'+mid); btn.disabled=true; btn.textContent='Submitting…';
+  try{
+    const r=await api('submit',{matchId:mid,answers});
+    if(!r.ok) throw new Error(r.error);
+    delete drafts[mid]; await load();
+  }catch(e){
+    btn.disabled=false; btn.textContent='Submit answers';
+    $('#err-'+mid).innerHTML=`<div class="err" style="margin-top:12px">${esc(e.message)}</div>`;
+  }
+}
+
+async function viewBoard(){
+  $('#view').innerHTML='<div class="center sub">Loading…</div>';
+  try{ lb=await api('leaderboard'); if(!lb.ok) throw new Error(lb.error); }
+  catch(e){ $('#view').innerHTML=`<div class="err">${esc(e.message)}</div>`; return; }
+  drawBoard();
+}
+function drawBoard(){
+  const key=p=>lbSel==='Overall'?p.total:(p.per[lbSel]||0);
+  const rows=[...lb.players].sort((a,b)=>key(b)-key(a));
+  let rank=0,prev=null;
+  const body=rows.map((p,i)=>{ if(key(p)!==prev){rank=i+1;prev=key(p);} return `<tr class="${p.me?'me':''}"><td>${rank}</td><td>${esc(p.name)}${p.me?' (you)':''}</td><td class="n">${key(p)}</td></tr>`;}).join('');
+  $('#view').innerHTML=`<div class="card"><div class="row" style="align-items:center"><div class="title">Leaderboard</div>
+    <select onchange="lbSel=this.value;drawBoard()">${['Overall',...lb.matchCols].map(c=>`<option ${c===lbSel?'selected':''}>${c}</option>`).join('')}</select></div>
+    <table><thead><tr><th>#</th><th>Player</th><th class="n">Points</th></tr></thead><tbody>${body||'<tr><td colspan=3 class="sub">No players yet.</td></tr>'}</tbody></table></div>`;
+}
+
+function viewAdmin(){
+  adminMatch=adminMatch||state.matches[0].id;
+  const m=state.matches.find(x=>x.id===adminMatch);
+  $('#view').innerHTML=`<div class="card"><div class="title">Enter correct answers</div>
+    <div class="sub" style="margin:4px 0 12px">Tap every option that is correct. A player who picked any one of them gets the points. Tap again to remove. Scores update automatically.</div>
+    <select onchange="adminMatch=this.value;viewAdmin()">${state.matches.map(x=>`<option value="${x.id}" ${x.id===adminMatch?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select>
+    ${m.questions.map(q=>{const c=m.correct[q.qno]||[];return `<div class="q"><div class="qt">${esc(q.text)}</div>
+      <div class="opts">${q.options.map(o=>`<button class="opt ${c.includes(o)?'sel':''}" data-v="${esc(o)}" onclick="toggleAnswer('${m.id}',${q.qno},this.dataset.v)">${esc(o)}</button>`).join('')}</div>
+      <div class="sub" id="st-${q.qno}">${c.length?'':'Not set yet'}</div></div>`}).join('')}</div>`;
+}
+async function toggleAnswer(mid,qno,opt){
+  const m=state.matches.find(x=>x.id===mid);
+  const cur=(m.correct[qno]||[]).slice();
+  const i=cur.indexOf(opt); if(i>=0) cur.splice(i,1); else cur.push(opt);
+  const st=$('#st-'+qno); if(st) st.textContent='Saving…';
+  try{
+    const r=await api('setAnswer',{matchId:mid,qno,answers:cur}); if(!r.ok) throw new Error(r.error);
+    if(cur.length) m.correct[qno]=cur; else delete m.correct[qno];
+    viewAdmin(); const s2=$('#st-'+qno); if(s2) s2.textContent='Saved ✓';
+  }catch(e){ if(st) st.textContent='Not saved: '+e.message; }
+}
+
+boot();
+</script>
+</body>
+</html>
